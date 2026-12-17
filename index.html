@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesikalık ve biyometrik baskı</title>
+<meta name="claude:search" content="iPad Safari'de çalışan vesikalık ve biyometrik fotoğraf hazırlama aracı. Fotoğraflar'dan seçilen fotoğrafta yüzü bulur, baş, göz ve çene hizasını seçilen ölçüye göre otomatik oturtur, parmakla ince ayar yapılır. 10x15 cm kağıda dört adet dizer, yazdırır, JPG veya PDF olarak kaydeder. Fotoğraf stüdyosu, pasaport fotoğrafı makinesi benzeri bir araç.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="pageSize">@page{size:101.6mm 152.4mm;margin:0}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--panel:light-dark(#f2f3f5,#1c1e23);--line:light-dark(#d9dce1,#30333a);--ink:light-dark(#15171a,#eceef1);--mute:light-dark(#5d636d,#a1a7b0);--acc:#e5322d;--ok:light-dark(#16803c,#4ad07a);--warn:light-dark(#b45309,#f5a742);--stage:#24262b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font:800 26px/1.05 Archivo,system-ui,sans-serif;margin:0;flex:1 1 auto}
+h2{font:600 15px/1.2 Archivo,system-ui,sans-serif;margin:22px 0 10px;color:var(--mute)}
+h2:first-child{margin-top:0}
+#status{font-size:14px;color:var(--mute);flex:1 1 100%}
+@media(min-width:760px){#status{flex:0 1 auto}}
+button,.btn{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 380px}aside{border-left:1px solid var(--line);max-height:calc(100dvh - 73px);overflow-y:auto}}
+.work{background:var(--stage);display:flex;flex-direction:column}
+.wrap{position:relative;height:min(64dvh,760px);touch-action:none}
+@media(min-width:980px){.wrap{height:calc(100dvh - 73px - 112px)}}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#empty{position:absolute;inset:0;display:grid;place-content:center;padding:24px;color:#e9ebee;text-align:left}
+#empty b{font:800 clamp(24px,4vw,38px)/1.1 Archivo,system-ui,sans-serif;display:block;margin-bottom:14px;max-width:16ch}
+#empty ol{margin:0 0 20px;padding-left:20px;max-width:46ch;color:#c4c8ce}
+#empty li{margin:6px 0}
+.thumbs{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;min-height:112px;border-top:1px solid #34373d;scroll-snap-type:x proximity}
+.thumbs button{flex:none;padding:0;width:72px;height:90px;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#383b42;scroll-snap-align:start;position:relative}
+.thumbs button[aria-current=true]{border-color:var(--acc)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .add{color:#e9ebee;font-size:28px;font-weight:400;border:2px dashed #555a63;background:transparent}
+aside{padding:20px}
+.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tpls button{flex-direction:column;align-items:flex-start;padding:10px 12px;min-height:64px;text-align:left;gap:3px;line-height:1.2}
+.tpls button span{font-weight:400;font-size:13px;color:var(--mute)}
+.tpls button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin:12px 0}
+.row label{font-size:14px}
+.row output{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+input[type=number]{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.custom{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.custom.on{display:grid}
+.custom label{font-size:13px;color:var(--mute)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pad button{padding:0;font-size:20px}
+.wide{width:100%}
+.checks{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.checks li{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.checks li:last-child{border:0}
+.checks i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);transform:translateY(-1px)}
+.checks li.w i{background:var(--warn)}
+.checks span{flex:1}
+.checks em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.sheetbox{background:var(--panel);border-radius:12px;padding:14px;display:grid;place-items:center}
+#sheet{width:min(100%,220px);height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);display:block}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts .primary{grid-column:1/-1;min-height:52px;font-size:17px}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+dialog{border:0;border-radius:16px;padding:22px;max-width:min(460px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{font:800 22px/1.15 Archivo,system-ui,sans-serif;margin:0 0 10px}
+dialog p{margin:0 0 10px;font-size:15px}
+dialog .acts{margin-top:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15171a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+#print{display:none}
+@media(min-width:980px){.mobile-only{display:none}}
+@media print{
+ body>*:not(#print){display:none!important}
+ html,body{margin:0;padding:0;background:#fff}
+ #print{display:block}
+ #print img{display:block;width:101.6mm;height:152.4mm}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Vesikalık ve biyometrik baskı</h1>
+ <span id="status">Yüz tanıma hazırlanıyor…</span>
+ <button id="print-top" class="mobile-only">Çıktı al</button>
+ <label class="btn primary" for="file">Fotoğraf seç</label>
+ <input id="file" type="file" accept="image/*" multiple hidden>
+</header>
+<main>
+ <section class="work">
+  <div class="wrap" id="wrap">
+   <canvas id="stage" aria-label="Fotoğraf düzenleme alanı: tek parmakla kaydırın, iki parmakla yakınlaştırın"></canvas>
+   <div id="empty">
+    <b>Fotoğrafı seçin, gerisini şablon yapsın</b>
+    <ol>
+     <li>Canon ile çekin; Camera Connect fotoğrafları iPad'in Fotoğraflar uygulamasına aktarsın.</li>
+     <li>“Fotoğraf seç” ile bir ya da birkaç kare açın.</li>
+     <li>Yüz bulunur, tepe, göz ve çene hizası seçilen ölçüye oturur. Gerekirse parmakla kaydırıp iki parmakla yakınlaştırın.</li>
+     <li>“Çıktı al” ile 10×15 kağıda 4 adet basın.</li>
+    </ol>
+    <label class="btn primary" for="file" style="justify-self:start">Fotoğraf seç</label>
+   </div>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+ </section>
+ <aside>
+  <h2>Ölçü</h2>
+  <div class="tpls" id="tpls"></div>
+  <div class="custom" id="custom">
+   <div><label for="cw">Genişlik (mm)</label><input id="cw" type="number" inputmode="decimal" min="20" max="80" step="0.5"></div>
+   <div><label for="ch">Yükseklik (mm)</label><input id="ch" type="number" inputmode="decimal" min="20" max="80" step="0.5"></div>
+  </div>
+  <div class="row"><label for="head">Baş yüksekliği (tepe–çene)</label><output id="headOut"></output><input id="head" type="range" step="0.5"></div>
+  <div class="row"><label for="top">Tepe boşluğu</label><output id="topOut"></output><input id="top" type="range" min="0" max="15" step="0.5"></div>
+
+  <h2>Hizalama</h2>
+  <button id="auto" class="wide">Otomatik hizala</button>
+  <div class="pad">
+   <button data-a="zo" aria-label="Uzaklaştır">−</button>
+   <button data-a="up" aria-label="Yukarı">↑</button>
+   <button data-a="zi" aria-label="Yakınlaştır">+</button>
+   <button data-a="rl" aria-label="Sola döndür">⟲</button>
+   <button data-a="lf" aria-label="Sola">←</button>
+   <button data-a="dn" aria-label="Aşağı">↓</button>
+   <button data-a="rt" aria-label="Sağa">→</button>
+   <button data-a="rr" aria-label="Sağa döndür">⟳</button>
+  </div>
+  <ul class="checks" id="checks"></ul>
+
+  <h2>Görüntü</h2>
+  <label class="tog">Arka planı beyazlat <input id="bg" type="checkbox"></label>
+  <label class="tog">Kılavuz çizgileri <input id="guides" type="checkbox" checked></label>
+  <label class="tog">İki parmakla döndürme <input id="twist" type="checkbox"></label>
+  <div class="row"><label for="bri">Parlaklık</label><output id="briOut"></output><input id="bri" type="range" min="0.7" max="1.4" step="0.01" value="1"></div>
+  <div class="row"><label for="con">Kontrast</label><output id="conOut"></output><input id="con" type="range" min="0.7" max="1.4" step="0.01" value="1"></div>
+
+  <h2>10×15 baskı, 4 adet</h2>
+  <div class="sheetbox"><canvas id="sheet" width="400" height="600"></canvas></div>
+  <div class="acts">
+   <button id="print-btn" class="primary">Çıktı al</button>
+   <button id="save-jpg">JPG kaydet</button>
+   <button id="save-pdf">PDF kaydet</button>
+  </div>
+  <p class="hint" id="hint">Yazıcı ayarında kağıdı 10×15 cm (4×6 inç), ölçeği %100 / kenarlıksız seçin.</p>
+ </aside>
+</main>
+
+<dialog id="dlg">
+ <h3>Buradan doğrudan yazdırılamıyor</h3>
+ <p>Uygulama şu an Claude içinde açık olduğu için yazdırma penceresi engelleniyor.</p>
+ <p>10×15 sayfayı JPG olarak kaydedin, Fotoğraflar'da açıp Paylaş → Yazdır ile 10×15 kağıda basın. Uygulamayı kendi adresinden Safari'de açtığınızda bu tuş doğrudan yazdırır.</p>
+ <div class="acts">
+  <button id="dlg-jpg" class="primary">JPG kaydet</button>
+  <button id="dlg-pdf">PDF kaydet</button>
+  <button id="dlg-close">Kapat</button>
+ </div>
+</dialog>
+<div id="toast" role="status"></div>
+<div id="print"><img id="printImg" alt=""></div>
+
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const TPL = [
+ {id:'bio', name:'Biyometrik', sub:'50×60 mm · pasaport, kimlik, ehliyet', w:50, h:60, head:43, hMin:42, hMax:48, top:5},
+ {id:'ves', name:'Vesikalık', sub:'45×60 mm · okul, iş, başvuru', w:45, h:60, head:34, hMin:30, hMax:38, top:8},
+ {id:'sch', name:'Vize 35×45', sub:'Schengen, İngiltere vb.', w:35, h:45, head:34, hMin:32, hMax:36, top:4},
+ {id:'usa', name:'ABD vizesi', sub:'51×51 mm (2×2 inç)', w:50.8, h:50.8, head:30, hMin:25, hMax:35, top:6},
+ {id:'cus', name:'Özel ölçü', sub:'Kendi ölçünüzü girin', w:40, h:50, head:32, top:5}
+];
+const MAXSIDE = 3000, WORK = 1280, DPI = 300;
+
+/* ---------- ayarlar ---------- */
+let S = {tpl:'bio', heads:{}, tops:{}, custom:{w:40, h:50}, guides:true, twist:false};
+try { Object.assign(S, JSON.parse(localStorage.getItem('vesikalik-ayar') || '{}')); } catch {}
+const saveS = () => { try { localStorage.setItem('vesikalik-ayar', JSON.stringify(S)); } catch {} };
+function tpl() {
+  const b = TPL.find(t => t.id === S.tpl) || TPL[0];
+  const t = {...b};
+  if (t.id === 'cus') { t.w = +S.custom.w || 40; t.h = +S.custom.h || 50; t.head = Math.round(t.h * 0.64 * 2) / 2; t.top = Math.round(t.h * 0.1 * 2) / 2; }
+  if (t.id === 'cus') { t.hMin = t.h * 0.55; t.hMax = t.h * 0.8; }
+  if (S.heads[t.id] != null) t.head = S.heads[t.id];
+  if (S.tops[t.id] != null) t.top = S.tops[t.id];
+  return t;
+}
+
+/* ---------- durum ---------- */
+const photos = [];
+let cur = -1, F = null, selTok = 0, view = {k:1, ox:0, oy:0};
+const ph = () => photos[cur];
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const free = c => { if (c) { c.width = 0; c.height = 0; } };
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+const status = t => { $('status').textContent = t; };
+
+/* ---------- yüz tanıma modelleri ---------- */
+let landmarker = null, segmenter = null;
+const modelsReady = (async () => {
+  try {
+    const base = new URL('./mp/', location.href).href;
+    const {FilesetResolver, FaceLandmarker, ImageSegmenter} = await import(base + 'vision_bundle.mjs');
+    const modelBytes = async f => { const b64 = (await import(base + f)).default, bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+    const fs = await FilesetResolver.forVisionTasks(base + 'wasm');
+    landmarker = await FaceLandmarker.createFromOptions(fs, {baseOptions:{modelAssetBuffer: await modelBytes('face_model.js'), delegate:'CPU'}, runningMode:'IMAGE', numFaces:3});
+    try {
+      segmenter = await ImageSegmenter.createFromOptions(fs, {baseOptions:{modelAssetBuffer: await modelBytes('seg_model.js'), delegate:'CPU'}, runningMode:'IMAGE', outputConfidenceMasks:true, outputCategoryMask:false});
+    } catch (e) { console.warn(e); }
+    status(photos.length ? '' : 'Hazır. Fotoğraf seçin.');
+    return true;
+  } catch (e) {
+    console.error(e);
+    status('Yüz tanıma yüklenemedi. Fotoğrafı elle hizalayın.');
+    return false;
+  }
+})();
+
+/* ---------- görüntü yükleme ---------- */
+const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+async function decodeFull(p) {
+  const im = await loadImg(p.url);
+  const sc = Math.min(1, MAXSIDE / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = mk(im.naturalWidth * sc, im.naturalHeight * sc);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  x.drawImage(im, 0, 0, c.width, c.height);
+  im.src = '';
+  return c;
+}
+function thumbFrom(c) {
+  const t = mk(144, 180), x = t.getContext('2d');
+  const s = Math.max(t.width / c.width, t.height / c.height);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(c, (t.width - c.width * s) / 2, (t.height - c.height * s) / 2, c.width * s, c.height * s);
+  return t.toDataURL('image/jpeg', 0.8);
+}
+
+/* ---------- yüz ve tepe noktası bulma ---------- */
+const avg = (a, b) => ({x:(a.x + b.x) / 2, y:(a.y + b.y) / 2});
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+const sub = (a, b) => ({x:a.x - b.x, y:a.y - b.y});
+function detect(full) {
+  if (!landmarker) return null;
+  const ws = Math.min(1, WORK / Math.max(full.width, full.height));
+  const work = mk(full.width * ws, full.height * ws);
+  work.getContext('2d').drawImage(full, 0, 0, work.width, work.height);
+  let r;
+  try { r = landmarker.detect(work); } catch (e) { console.error(e); free(work); return null; }
+  if (!r.faceLandmarks || !r.faceLandmarks.length) { free(work); return null; }
+  let best = 0, bw = -1;
+  r.faceLandmarks.forEach((f, i) => { const xs = f.map(q => q.x); const w = Math.max(...xs) - Math.min(...xs); if (w > bw) { bw = w; best = i; } });
+  const L = r.faceLandmarks[best].map(q => ({x:q.x * full.width, y:q.y * full.height}));
+  const e1 = L[468] || avg(L[33], L[133]), e2 = L[473] || avg(L[362], L[263]);
+  const [eL, eR] = e1.x < e2.x ? [e1, e2] : [e2, e1];
+  const rot = Math.atan2(eR.y - eL.y, eR.x - eL.x);
+  const u = {x:Math.cos(rot), y:Math.sin(rot)}, v = {x:-Math.sin(rot), y:Math.cos(rot)};
+  const chin = L[152], fh = L[10];
+  const faceLen = dot(sub(chin, fh), v);
+  let crownD = faceLen * 1.25, mask = null;
+
+  if (segmenter) {
+    try {
+      const sr = segmenter.segment(work);
+      const ms = sr.confidenceMasks || [];
+      const m = ms[ms.length - 1];
+      if (m) {
+        const mw = m.width, mh = m.height;
+        let conf = m.getAsFloat32Array().slice();
+        ms.forEach(q => q.close && q.close());
+        const at = p => { const X = Math.round(p.x * ws * mw / work.width), Y = Math.round(p.y * ws * mh / work.height); return X < 0 || Y < 0 || X >= mw || Y >= mh ? 0 : conf[Y * mw + X]; };
+        if (at(L[1]) < 0.5) { for (let i = 0; i < conf.length; i++) conf[i] = 1 - conf[i]; }
+        // tepe: alnın üstünden yukarı doğru kişi maskesinin bittiği yer
+        let top = 0;
+        for (const off of [-0.15, 0, 0.15]) {
+          const b = {x:fh.x + u.x * off * faceLen, y:fh.y + u.y * off * faceLen};
+          let d = 0;
+          for (let t = 0.02; t < 0.75; t += 0.005) {
+            const q = {x:b.x - v.x * t * faceLen, y:b.y - v.y * t * faceLen};
+            if (at(q) < 0.5) break;
+            d = t;
+          }
+          top = Math.max(top, d);
+        }
+        if (top > 0.08 && top < 0.74) crownD = faceLen * (1 + top);
+        // küçük maske kanvası (arka plan beyazlatma için)
+        const msc = Math.min(1, 720 / Math.max(mw, mh));
+        const raw = mk(mw, mh), rx = raw.getContext('2d'), id = rx.createImageData(mw, mh);
+        for (let i = 0; i < conf.length; i++) { const a = Math.min(1, Math.max(0, (conf[i] - 0.3) / 0.4)); id.data[i * 4 + 3] = a * a * (3 - 2 * a) * 255; }
+        rx.putImageData(id, 0, 0);
+        mask = mk(mw * msc, mh * msc);
+        const mx = mask.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(raw, 0, 0, mask.width, mask.height);
+        free(raw);
+      }
+    } catch (e) { console.warn(e); }
+  }
+  free(work);
+  const crown = {x:chin.x - v.x * crownD, y:chin.y - v.y * crownD};
+  return {eL, eR, mid:avg(eL, eR), chin, crown, rot, mask};
+}
+
+function autoParams(d, full) {
+  const T = tpl();
+  if (!d) {
+    const s = Math.max(T.w / full.width, T.h / full.height);
+    return {ax:full.width / 2, ay:full.height / 2, px:T.w / 2, py:T.h / 2, s, rot:0};
+  }
+  const v = {x:-Math.sin(d.rot), y:Math.cos(d.rot)};
+  const hImg = dot(sub(d.chin, d.crown), v);
+  const s = T.head / hImg;
+  return {ax:d.mid.x, ay:d.mid.y, px:T.w / 2, py:T.top + s * dot(sub(d.mid, d.crown), v), s, rot:d.rot};
+}
+// görüntü noktası -> fotoğraf (mm)
+function toMM(p, I) {
+  const u = {x:Math.cos(p.rot), y:Math.sin(p.rot)}, v = {x:-Math.sin(p.rot), y:Math.cos(p.rot)};
+  const d = sub(I, {x:p.ax, y:p.ay});
+  return {x:p.px + p.s * dot(d, u), y:p.py + p.s * dot(d, v)};
+}
+function toImg(p, P) {
+  const u = {x:Math.cos(p.rot), y:Math.sin(p.rot)}, v = {x:-Math.sin(p.rot), y:Math.cos(p.rot)};
+  const dx = (P.x - p.px) / p.s, dy = (P.y - p.py) / p.s;
+  return {x:p.ax + dx * u.x + dy * v.x, y:p.ay + dx * u.y + dy * v.y};
+}
+
+/* ---------- çizim ---------- */
+function src() { return F ? (F.white || F.full) : null; }
+function paint(x, p, k, ox = 0, oy = 0) {
+  x.save();
+  x.translate(ox + p.px * k, oy + p.py * k);
+  x.rotate(-p.rot);
+  x.scale(p.s * k, p.s * k);
+  x.translate(-p.ax, -p.ay);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src(), 0, 0);
+  x.restore();
+}
+function adjust(x, w, h, b, c) {
+  if (Math.abs(b - 1) < 0.005 && Math.abs(c - 1) < 0.005) return;
+  const id = x.getImageData(0, 0, w, h), a = id.data, lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) lut[i] = ((i / 255 * b - 0.5) * c + 0.5) * 255;
+  for (let i = 0; i < a.length; i += 4) { a[i] = lut[a[i]]; a[i + 1] = lut[a[i + 1]]; a[i + 2] = lut[a[i + 2]]; }
+  x.putImageData(id, 0, 0);
+}
+function renderPhoto(dpi) {
+  const T = tpl(), k = dpi / 25.4, c = mk(T.w * k, T.h * k), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  const p = ph();
+  if (p && p.p && F) { paint(x, p.p, c.width / T.w); adjust(x, c.width, c.height, p.b, p.c); }
+  return c;
+}
+
+const stage = $('stage');
+function draw() {
+  const T = tpl(), dpr = window.devicePixelRatio || 1;
+  const cw = stage.clientWidth, ch = stage.clientHeight;
+  if (stage.width !== Math.round(cw * dpr) || stage.height !== Math.round(ch * dpr)) { stage.width = Math.round(cw * dpr); stage.height = Math.round(ch * dpr); }
+  const x = stage.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = '#24262b'; x.fillRect(0, 0, cw, ch);
+  const p = ph();
+  $('empty').style.display = p ? 'none' : 'grid';
+  if (!p) return;
+  const lab = cw > 520 ? 64 : 44;
+  const k = Math.min((cw - 2 * lab - 24) / T.w, (ch - 40) / T.h, (cw - 24) / (T.w * 1.2));
+  const ox = (cw - T.w * k) / 2, oy = (ch - T.h * k) / 2;
+  view = {k, ox, oy};
+  const fw = T.w * k, fh = T.h * k;
+  if (F && p.p) {
+    x.save();
+    x.fillStyle = '#fff'; x.fillRect(ox, oy, fw, fh);
+    if ('filter' in x) x.filter = `brightness(${p.b}) contrast(${p.c})`;
+    paint(x, p.p, k, ox, oy);
+    x.restore();
+  }
+  x.fillStyle = 'rgba(24,26,30,.7)';
+  x.beginPath(); x.rect(0, 0, cw, ch); x.rect(ox, oy, fw, fh); x.fill('evenodd');
+  x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(ox + 0.5, oy + 0.5, fw - 1, fh - 1);
+  if (!S.guides) return;
+  const Y = mm => oy + mm * k, X = mm => ox + mm * k;
+  const line = (y, col, dash, label) => {
+    x.save(); x.strokeStyle = col; x.lineWidth = 1.5; x.setLineDash(dash);
+    x.beginPath(); x.moveTo(ox - 10, y); x.lineTo(ox + fw + 10, y); x.stroke(); x.restore();
+    if (label) { x.fillStyle = col; x.font = '600 12px Inter,system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillText(label, ox + fw + 14, y); }
+  };
+  const acc = '#ff4a3d';
+  // çene aralığı
+  if (T.hMin != null) { x.fillStyle = 'rgba(255,74,61,.16)'; x.fillRect(ox, Y(T.top + T.hMin), fw, (T.hMax - T.hMin) * k); }
+  line(Y(T.top), acc, [], 'Tepe');
+  line(Y(T.top + T.head), acc, [], 'Çene');
+  line(Y(T.top + T.head * 0.47), '#7fe0ff', [6, 4], 'Göz');
+  const sh = T.top + T.head + (T.h - T.top - T.head) * 0.62;
+  if (T.h - T.top - T.head > 5) line(Y(sh), '#ffd34d', [6, 4], 'Omuz');
+  x.save(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.setLineDash([4, 5]); x.lineWidth = 1;
+  x.beginPath(); x.moveTo(X(T.w / 2), oy - 10); x.lineTo(X(T.w / 2), oy + fh + 10); x.stroke();
+  x.setLineDash([]); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5;
+  x.beginPath(); x.ellipse(X(T.w / 2), Y(T.top + T.head / 2), T.head * 0.37 * k, T.head / 2 * k, 0, 0, Math.PI * 2); x.stroke();
+  x.restore();
+  // ölçü yazısı
+  x.fillStyle = '#c9cdd3'; x.font = '500 12px Inter,system-ui,sans-serif'; x.textBaseline = 'top'; x.textAlign = 'center';
+  x.fillText(`${T.w} × ${T.h} mm`, ox + fw / 2, oy + fh + 8); x.textAlign = 'start';
+}
+
+/* ---------- kontroller ve kontrol listesi ---------- */
+function checks() {
+  const p = ph(), T = tpl(), out = [];
+  if (p && p.p && F) {
+    if (p.det) {
+      const cr = toMM(p.p, p.det.crown), chn = toMM(p.p, p.det.chin), m = toMM(p.p, p.det.mid);
+      const hd = chn.y - cr.y, tilt = (p.det.rot - p.p.rot) * 180 / Math.PI;
+      out.push([`Baş yüksekliği`, `${hd.toFixed(1)} mm`, T.hMin == null || (hd >= T.hMin - 0.3 && hd <= T.hMax + 0.3)]);
+      out.push([`Tepe boşluğu`, `${cr.y.toFixed(1)} mm`, cr.y >= 0.5]);
+      out.push([`Baş eğikliği`, `${Math.abs(tilt).toFixed(1)}°`, Math.abs(tilt) <= 2]);
+      out.push([`Yatay ortalama`, `${Math.abs(m.x - T.w / 2).toFixed(1)} mm`, Math.abs(m.x - T.w / 2) <= 1.5]);
+    } else out.push(['Yüz bulunamadı', 'elle hizalayın', false]);
+    const W = F.full.width, H = F.full.height;
+    const inside = [[0, 0], [T.w, 0], [0, T.h], [T.w, T.h]].every(([a, b]) => { const q = toImg(p.p, {x:a, y:b}); return q.x >= -1 && q.y >= -1 && q.x <= W + 1 && q.y <= H + 1; });
+    out.push([inside ? 'Kenarlar dolu' : 'Kenarda boş alan var', inside ? '' : 'beyaz kalacak', inside]);
+  }
+  $('checks').innerHTML = out.map(([a, b, ok]) => `<li class="${ok ? '' : 'w'}"><i></i><span>${a}</span><em>${b}</em></li>`).join('');
+}
+function syncControls() {
+  const T = tpl(), p = ph();
+  $('tpls').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === T.id));
+  $('custom').classList.toggle('on', T.id === 'cus');
+  $('cw').value = S.custom.w; $('ch').value = S.custom.h;
+  const hs = $('head');
+  hs.min = Math.max(10, Math.floor((T.hMin ?? T.head) - 6)); hs.max = Math.min(T.h, Math.ceil((T.hMax ?? T.head) + 6)); hs.value = T.head;
+  $('headOut').textContent = `${T.head} mm` + (T.hMin != null && T.id !== 'cus' ? ` · kural ${T.hMin}–${T.hMax}` : '');
+  $('top').value = T.top; $('topOut').textContent = `${T.top} mm`;
+  $('guides').checked = S.guides; $('twist').checked = S.twist;
+  $('bg').checked = !!(p && p.bg); $('bg').disabled = !(p && p.det && p.det.mask);
+  $('bri').value = p ? p.b : 1; $('con').value = p ? p.c : 1;
+  $('briOut').textContent = Math.round(((p ? p.b : 1) - 1) * 100) + '%';
+  $('conOut').textContent = Math.round(((p ? p.c : 1) - 1) * 100) + '%';
+  ['auto', 'print-btn', 'print-top', 'save-jpg', 'save-pdf'].forEach(i => $(i).disabled = !p);
+  $('auto').disabled = !(p && p.det);
+}
+$('tpls').innerHTML = TPL.map(t => `<button data-id="${t.id}" aria-pressed="false">${t.name}<span>${t.sub}</span></button>`).join('');
+
+/* ---------- 10x15 sayfa ---------- */
+function makeSheet(dpi) {
+  const T = tpl(), k = dpi / 25.4;
+  let SW = 101.6, SH = 152.4;
+  const fit = (W, H) => Math.min(W - 2 * T.w, H - 2 * T.h);
+  if (fit(SW, SH) < 0 && fit(SH, SW) > fit(SW, SH)) { SW = 152.4; SH = 101.6; }
+  const avail = Math.min(SW - 2 * T.w, SH - 2 * T.h);
+  const g = Math.max(0, avail < 4 ? avail / 2 : 2);
+  const c = mk(SW * k, SH * k), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  const pc = renderPhoto(dpi);
+  const x0 = (SW - (2 * T.w + g)) / 2, y0 = (SH - (2 * T.h + g)) / 2;
+  const R = v => Math.round(v * k);
+  for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) {
+    const X = x0 + q * (T.w + g), Y = y0 + r * (T.h + g);
+    x.drawImage(pc, R(X), R(Y), R(X + T.w) - R(X), R(Y + T.h) - R(Y));
+  }
+  // kesim işaretleri
+  x.strokeStyle = '#8a8f96'; x.lineWidth = Math.max(1, 0.2 * k);
+  const xs = [x0, x0 + T.w, x0 + T.w + g, x0 + 2 * T.w + g], ys = [y0, y0 + T.h, y0 + T.h + g, y0 + 2 * T.h + g];
+  const tick = (a, b, c2, d) => { x.beginPath(); x.moveTo(a * k, b * k); x.lineTo(c2 * k, d * k); x.stroke(); };
+  if (y0 >= 2.5) { const L = Math.min(5, y0 - 0.8); xs.forEach(v => { tick(v, y0 - 0.8 - L, v, y0 - 0.8); tick(v, SH - y0 + 0.8, v, SH - y0 + 0.8 + L); }); }
+  if (x0 >= 2.5) { const L = Math.min(5, x0 - 0.8); ys.forEach(v => { tick(x0 - 0.8 - L, v, x0 - 0.8, v); tick(SW - x0 + 0.8, v, SW - x0 + 0.8 + L, v); }); }
+  if (y0 >= 9) {
+    x.fillStyle = '#9aa0a7'; x.font = `${2.6 * k}px Inter,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(`${T.name} · ${T.w}×${T.h} mm`, SW / 2 * k, (SH - y0 / 2 + 1.5) * k);
+  }
+  free(pc);
+  return {c, SW, SH};
+}
+let cache = null, sheetT, cacheGen = 0;
+function jpegBytes(c) {
+  return new Promise(res => c.toBlob(async b => {
+    const u = new Uint8Array(await b.arrayBuffer());
+    if (u[2] === 0xFF && u[3] === 0xE0 && u[6] === 0x4A && u[7] === 0x46 && u[8] === 0x49 && u[9] === 0x46) { u[13] = 1; u[14] = DPI >> 8; u[15] = DPI & 255; u[16] = DPI >> 8; u[17] = DPI & 255; }
+    res(u);
+  }, 'image/jpeg', 0.95));
+}
+function updateSheet(now) {
+  clearTimeout(sheetT);
+  const gen = ++cacheGen; cache = null;
+  sheetT = setTimeout(async () => {
+    if (!ph()) { const pv = $('sheet'), x = pv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, pv.width, pv.height); return; }
+    const {c, SW, SH} = makeSheet(DPI);
+    const pv = $('sheet');
+    pv.width = SW > SH ? 600 : 400; pv.height = SW > SH ? 400 : 600;
+    const x = pv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, pv.width, pv.height);
+    const bytes = await jpegBytes(c);
+    free(c);
+    if (gen === cacheGen) cache = {bytes, SW, SH};
+  }, now ? 0 : 350);
+}
+async function getSheet() {
+  if (cache) return cache;
+  const {c, SW, SH} = makeSheet(DPI);
+  const bytes = await jpegBytes(c); free(c);
+  cache = {bytes, SW, SH};
+  return cache;
+}
+function changed() { draw(); checks(); updateSheet(); }
+
+/* ---------- fotoğraf seçimi ---------- */
+function renderThumbs() {
+  $('thumbs').innerHTML = photos.map((p, i) => `<button data-i="${i}" aria-current="${i === cur}" aria-label="Fotoğraf ${i + 1}">${p.thumb ? `<img src="${p.thumb}" alt="">` : ''}</button>`).join('') +
+    `<label class="btn add" for="file" aria-label="Fotoğraf ekle" style="flex:none;width:72px;height:90px;border-radius:8px">+</label>`;
+}
+async function select(i) {
+  const p = photos[i]; if (!p) return;
+  cur = i; const tok = ++selTok;
+  renderThumbs(); status('Fotoğraf açılıyor…');
+  let full;
+  try { full = await decodeFull(p); } catch { status('Bu fotoğraf açılamadı.'); return; }
+  if (tok !== selTok) { free(full); return; }
+  if (F) { free(F.full); free(F.white); }
+  F = {full, white:null};
+  if (!p.thumb) { p.thumb = thumbFrom(full); renderThumbs(); }
+  if (p.det === undefined) {
+    status('Yüz aranıyor…'); draw();
+    const ok = await modelsReady;
+    if (tok !== selTok) return;
+    await new Promise(r => setTimeout(r, 30));
+    p.det = ok ? detect(full) : null;
+    if (tok !== selTok) return;
+  }
+  if (!p.p) p.p = autoParams(p.det, full);
+  if (p.bg && p.det && p.det.mask) F.white = whiteComp();
+  status(p.det ? '' : (landmarker ? 'Yüz bulunamadı, elle hizalayın.' : ''));
+  syncControls(); changed();
+  fillThumbs();
+}
+let filling = false;
+async function fillThumbs() {
+  if (filling) return; filling = true;
+  for (const p of photos) {
+    if (p.thumb) continue;
+    try { const c = await decodeFull({url:p.url}); p.thumb = thumbFrom(c); free(c); renderThumbs(); } catch {}
+  }
+  filling = false;
+}
+function whiteComp() {
+  const p = ph(), full = F.full, c = mk(full.width, full.height), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(p.det.mask, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-in'; x.drawImage(full, 0, 0);
+  x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/* ---------- olaylar ---------- */
+$('file').addEventListener('change', e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  if (!fs.length) return;
+  const first = photos.length;
+  for (const f of fs) photos.push({url:URL.createObjectURL(f), name:f.name, b:1, c:1, bg:false, det:undefined, p:null, thumb:null});
+  renderThumbs(); select(first);
+});
+$('thumbs').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) select(+b.dataset.i); });
+$('tpls').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  S.tpl = b.dataset.id; saveS(); realignAll();
+});
+function realignAll() { photos.forEach(p => { if (p.det !== undefined) p.p = null; }); const p = ph(); if (p && F) p.p = autoParams(p.det, F.full); syncControls(); changed(); }
+$('cw').addEventListener('change', () => { S.custom.w = Math.min(80, Math.max(20, +$('cw').value || 40)); saveS(); realignAll(); });
+$('ch').addEventListener('change', () => { S.custom.h = Math.min(80, Math.max(20, +$('ch').value || 50)); saveS(); realignAll(); });
+$('head').addEventListener('input', () => { S.heads[tpl().id] = +$('head').value; saveS(); realignAll(); });
+$('top').addEventListener('input', () => { S.tops[tpl().id] = +$('top').value; saveS(); realignAll(); });
+$('auto').addEventListener('click', () => { const p = ph(); if (p && F) { p.p = autoParams(p.det, F.full); changed(); } });
+$('guides').addEventListener('change', () => { S.guides = $('guides').checked; saveS(); draw(); });
+$('twist').addEventListener('change', () => { S.twist = $('twist').checked; saveS(); });
+$('bg').addEventListener('change', () => {
+  const p = ph(); if (!p || !F) return;
+  p.bg = $('bg').checked; free(F.white); F.white = p.bg && p.det && p.det.mask ? whiteComp() : null; changed();
+});
+for (const id of ['bri', 'con']) $(id).addEventListener('input', () => {
+  const p = ph(); if (!p) return;
+  p[id === 'bri' ? 'b' : 'c'] = +$(id).value; syncControls(); changed();
+});
+
+function xform(Q0, Q1, f, da) {
+  const p = ph(); if (!p || !p.p) return;
+  const P = p.p, dx = P.px - Q0.x, dy = P.py - Q0.y, c = Math.cos(da), s = Math.sin(da);
+  P.px = Q1.x + f * (c * dx - s * dy); P.py = Q1.y + f * (s * dx + c * dy); P.s *= f; P.rot -= da;
+}
+const center = () => { const T = tpl(); return {x:T.w / 2, y:T.top + T.head / 2}; };
+function act(a) {
+  const C = center(), st = 0.25, rs = 0.5 * Math.PI / 180;
+  const m = {up:[0, -st], dn:[0, st], lf:[-st, 0], rt:[st, 0]}[a];
+  if (m) xform(C, {x:C.x + m[0], y:C.y + m[1]}, 1, 0);
+  else if (a === 'zi') xform(C, C, 1.01, 0);
+  else if (a === 'zo') xform(C, C, 1 / 1.01, 0);
+  else if (a === 'rl') xform(C, C, 1, -rs);
+  else if (a === 'rr') xform(C, C, 1, rs);
+  changed();
+}
+// basılı tutunca tekrar et
+document.querySelectorAll('.pad button').forEach(b => {
+  let t1, t2;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); act(b.dataset.a); t1 = setTimeout(() => { t2 = setInterval(() => act(b.dataset.a), 60); }, 380); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(b.dataset.a); } });
+});
+addEventListener('keydown', e => {
+  if (e.target.matches('input,button,select,textarea') || !ph()) return;
+  const k = {ArrowUp:'up', ArrowDown:'dn', ArrowLeft:'lf', ArrowRight:'rt', '+':'zi', '=':'zi', '-':'zo', '[':'rl', ']':'rr'}[e.key];
+  if (k) { e.preventDefault(); act(k); }
+});
+
+// dokunma: tek parmak kaydır, iki parmak yakınlaştır (isteğe bağlı döndür)
+const pts = new Map();
+const toMMs = (sx, sy) => ({x:(sx - view.ox) / view.k, y:(sy - view.oy) / view.k});
+function gest() {
+  const a = [...pts.values()];
+  if (a.length === 1) return {cx:a[0].x, cy:a[0].y, d:1, an:0, n:1};
+  const [p, q] = a;
+  return {cx:(p.x + q.x) / 2, cy:(p.y + q.y) / 2, d:Math.hypot(q.x - p.x, q.y - p.y), an:Math.atan2(q.y - p.y, q.x - p.x), n:2};
+}
+const pos = e => { const r = stage.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
+stage.addEventListener('pointerdown', e => {
+  if (!ph() || pts.size >= 2) return;
+  stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, pos(e));
+});
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const g0 = gest(); pts.set(e.pointerId, pos(e)); const g1 = gest();
+  if (g0.n !== g1.n) return;
+  let da = g1.n === 2 && S.twist ? g1.an - g0.an : 0;
+  if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+  xform(toMMs(g0.cx, g0.cy), toMMs(g1.cx, g1.cy), g1.n === 2 && g0.d > 0 ? g1.d / g0.d : 1, da);
+  draw();
+});
+const up = e => { if (pts.delete(e.pointerId)) { checks(); updateSheet(); } };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e => {
+  if (!ph()) return; e.preventDefault();
+  const r = pos(e), Q = toMMs(r.x, r.y);
+  xform(Q, Q, Math.exp(-e.deltaY * 0.0015), 0); draw(); checks(); updateSheet();
+}, {passive:false});
+// Safari'nin kendi sayfa yakınlaştırmasını sahnede engelle
+['gesturestart', 'gesturechange'].forEach(ev => stage.addEventListener(ev, e => e.preventDefault()));
+new ResizeObserver(() => draw()).observe($('wrap'));
+
+/* ---------- yazdır ve kaydet ---------- */
+const inFrame = (() => { try { return window.top !== window.self; } catch { return true; } })();
+let dl = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
+let jsPDFp = null;
+const loadPDF = () => jsPDFp || (jsPDFp = new Promise((res, rej) => {
+  if (window.jspdf) return res(window.jspdf);
+  const s = document.createElement('script');
+  s.src = new URL('./mp/jspdf.umd.min.js', location.href).href;
+  s.onload = () => res(window.jspdf); s.onerror = () => { jsPDFp = null; rej(new Error('PDF kütüphanesi yüklenemedi')); };
+  document.head.appendChild(s);
+}));
+const fname = ext => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${tpl().id === 'bio' ? 'biyometrik' : 'vesikalik'}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${ext}`; };
+async function build(kind) {
+  const sh = await getSheet();
+  if (kind === 'jpg') return {blob:new Blob([sh.bytes], {type:'image/jpeg'}), name:fname('jpg')};
+  const lib = await loadPDF();
+  const doc = new lib.jsPDF({unit:'mm', format:[Math.min(sh.SW, sh.SH), Math.max(sh.SW, sh.SH)], orientation:sh.SW > sh.SH ? 'landscape' : 'portrait', compress:true});
+  doc.addImage(sh.bytes, 'JPEG', 0, 0, sh.SW, sh.SH);
+  return {blob:doc.output('blob'), name:fname('pdf')};
+}
+async function save(kind) {
+  if (!ph()) return;
+  let r;
+  try { r = await build(kind); } catch (e) { toast(e.message || 'Dosya hazırlanamadı'); return; }
+  if (inFrame) {
+    if (!dl) { toast('Bu görünümde dosya kaydedilemiyor.'); return; }
+    try { await dl.save({filename:r.name, data:r.blob}); toast('Kaydedildi'); }
+    catch (e) { if (e && e.code !== 'declined') toast('Kaydedilemedi' + (e.message ? ': ' + e.message : '')); }
+    return;
+  }
+  const file = new File([r.blob], r.name, {type:r.blob.type});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+let printURL = null;
+async function doPrint() {
+  if (!ph()) return;
+  if (inFrame) { $('dlg').showModal(); return; }
+  const sh = await getSheet();
+  if (printURL) URL.revokeObjectURL(printURL);
+  printURL = URL.createObjectURL(new Blob([sh.bytes], {type:'image/jpeg'}));
+  const im = $('printImg');
+  $('pageSize').textContent = `@page{size:${sh.SW}mm ${sh.SH}mm;margin:0}`;
+  im.style.width = sh.SW + 'mm'; im.style.height = sh.SH + 'mm';
+  im.src = printURL;
+  try { await im.decode(); } catch {}
+  window.print();
+}
+$('print-btn').addEventListener('click', doPrint);
+$('print-top').addEventListener('click', doPrint);
+$('save-jpg').addEventListener('click', () => save('jpg'));
+$('save-pdf').addEventListener('click', () => save('pdf'));
+$('dlg-jpg').addEventListener('click', () => { $('dlg').close(); save('jpg'); });
+$('dlg-pdf').addEventListener('click', () => { $('dlg').close(); save('pdf'); });
+$('dlg-close').addEventListener('click', () => $('dlg').close());
+if (inFrame) $('hint').textContent = `Claude içinde yazdırma kapalıdır: “Çıktı al” sayfayı kaydetmenizi sağlar, Fotoğraflar'dan 10×15 kağıda basın.`;
+setTimeout(() => loadPDF().catch(() => {}), 4000);
+
+renderThumbs(); syncControls(); draw(); updateSheet(true);
+}
+</script>
+</body>
+</html>
