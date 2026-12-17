@@ -362,6 +362,7 @@ const stage = $('stage');
 function draw() {
   const T = tpl(), dpr = window.devicePixelRatio || 1;
   const cw = stage.clientWidth, ch = stage.clientHeight;
+  if (cw < 80 || ch < 80) return;
   if (stage.width !== Math.round(cw * dpr) || stage.height !== Math.round(ch * dpr)) { stage.width = Math.round(cw * dpr); stage.height = Math.round(ch * dpr); }
   const x = stage.getContext('2d');
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
